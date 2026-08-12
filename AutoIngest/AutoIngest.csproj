@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <AssemblyName>AutoIngest</AssemblyName>
+    <RootNamespace>AutoIngest</RootNamespace>
+    <Version>3.0.0</Version>
+    <AssemblyTitle>AutoIngest</AssemblyTitle>
+    <Product>AutoIngest</Product>
+    <Description>Camera photo importer for ecommerce workflows</Description>
+    <Company>dcos.net</Company>
+    <Authors>Jeremy Anderson</Authors>
+    <Copyright>Copyright © Jeremy Anderson</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://dcos.net</PackageProjectUrl>
+    <ApplicationManifest>App\app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Magick.NET-Q16-AnyCPU" Version="14.16.0" />
+  </ItemGroup>
+
+</Project>
