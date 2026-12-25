@@ -118,6 +118,21 @@ namespace AutoIngest.Engine
             _thread?.Join(5000);
         }
 
+        /// <summary>
+        /// Drops a device from the ignored-this-session set. Settings calls this when the user
+        /// registers a device: a device ignored at the prompt earlier in the session (for example
+        /// after it was removed from the registry) imports on the next tick instead of staying
+        /// ignored until restart. A device already imported this session stays handled, so
+        /// registering it does not import it twice.
+        /// </summary>
+        public void ForgetIgnored(string deviceId)
+        {
+            lock (_lock)
+            {
+                _ignoredThisSession.Remove(deviceId);
+            }
+        }
+
         /// <summary>Clears both the handled-this-session and ignored-this-session sets.</summary>
         public void ResetMemory()
         {
@@ -255,6 +270,10 @@ namespace AutoIngest.Engine
                 ImportDevice(device);
                 return true;
             }
+
+            // Unregistered and "Ask before importing from unknown devices" is off → leave it alone
+            // without marking it ignored, so registering it in Settings imports it on the next tick.
+            if (!_config.PromptOnUnknown) return false;
 
             // Unregistered → ask the UI synchronously (it marshals to the UI thread). If no handler
             // is wired, default to Ignore so a misconfigured host never auto-imports unknowns.

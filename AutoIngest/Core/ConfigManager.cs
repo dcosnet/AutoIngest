@@ -156,8 +156,8 @@ namespace AutoIngest.Core
 
         // Backup of the previous config, written atomically by every SaveConfig via File.Replace.
         // LoadConfig falls back to this when the main file is corrupt (partial write from a crash,
-        // AV quarantine, disk error) so a corruption event no longer silently wipes the device
-        // registry and all settings back to defaults.
+        // AV quarantine, disk error), so a corrupt file never silently resets the device
+        // registry and all settings to defaults.
         static readonly string CONFIG_BAK_PATH = CONFIG_PATH + ".bak";
 
         static readonly JsonSerializerOptions JSON_OPTS = new() { WriteIndented = true };
@@ -195,7 +195,21 @@ namespace AutoIngest.Core
             return false;
         }
 
+        /// <summary>
+        /// Guards the config while it is written and the device list whenever it is read or
+        /// changed: the UI thread (Settings, prompts) and the coordinator thread both use them.
+        /// </summary>
+        public static readonly object Sync = new();
+
         public static void SaveConfig(AppConfig config)
+        {
+            lock (Sync)
+            {
+                WriteConfig(config);
+            }
+        }
+
+        static void WriteConfig(AppConfig config)
         {
             // Atomic write: serialize to a temp file in the same directory, then File.Replace it
             // over the real config. On NTFS, File.Replace is atomic — a crash mid-write leaves the

@@ -159,7 +159,7 @@ namespace AutoIngest.Engine
 
         /// <summary>
         /// Reads a serial number / unique id for the device. MTP devices expose properties via
-        /// ExtendedProperty; the canonical key for the device serial is the PTP DeviceSerialNumber,
+        /// ExtendedProperty; the standard key for the device serial is the PTP DeviceSerialNumber,
         /// which on Windows surfaces under the property index. We try a small set of known keys
         /// and accept the first non-empty value.
         /// </summary>
@@ -383,8 +383,8 @@ namespace AutoIngest.Engine
                     _stagedCounter++;
                     string dest = Path.Combine(_tempDir, stagedName);
 
-                    // Re-resolve via Shell to copy. Using CopyHere from the device's parent folder
-                    // is the canonical MTP download primitive.
+                    // Re-resolve via Shell to copy. CopyHere from the device's parent folder is
+                    // the standard way to download from an MTP device.
                     Type? shellType = Type.GetTypeFromProgID("Shell.Application");
                     if (shellType == null) return "";
 
@@ -451,7 +451,7 @@ namespace AutoIngest.Engine
             /// <summary>
             /// Resolves the phone-side shell item for <paramref name="shellPath"/>, invokes its
             /// "delete" verb, and verifies the object is gone by re-resolving it. Returns true only
-            /// if the post-delete re-parse no longer finds the item — so callers can log accurately
+            /// if the post-delete re-parse cannot find the item — so callers can log accurately
             /// rather than claiming success on a silent driver no-op. Runs on an STA thread.
             /// </summary>
             bool DeletePhoneObject(string shellPath)

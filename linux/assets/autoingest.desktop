@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=AutoIngest
+GenericName=Photo Importer
+Comment=Tray-resident photo importer for ecommerce sellers
+Comment[en_US]=Tray-resident photo importer for ecommerce sellers
+# Menu entry: copy to ~/.local/share/applications/ with the autoingest binary on
+# PATH. The tray's "Start with Linux" writes its own autostart entry.
+Exec=autoingest
+Icon=camera-photo
+Terminal=false
+Categories=Graphics;Photography;Utility;
+Keywords=photo;camera;sd;card;import;ingest;watermark;branding;
+X-GNOME-Autostart-enabled=true
+StartupNotify=false

@@ -42,7 +42,7 @@ namespace AutoIngest.Engine
 
             // Strip EXIF/XMP/etc. EXIF can carry GPS coordinates — a phone photo embedded in an
             // eBay listing can leak the seller's location. Stripping after AutoOrient means the
-            // orientation is already applied to pixels and the tag is no longer needed.
+            // orientation is already applied to pixels and the tag is redundant.
             if (stripExif)
                 image.Strip();
 

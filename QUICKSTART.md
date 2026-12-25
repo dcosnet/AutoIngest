@@ -46,7 +46,7 @@ Copy `AutoIngest.exe` to the target PC. No installer, no admin rights. Put it an
 
 1. Double-click `AutoIngest.exe`. It starts in the system tray — no window opens.
 2. On a brand-new install (no config yet), a **welcome wizard** appears:
-   - **Skip for now** — default settings, no branding. Get straight to importing.
+   - **Skip setup** — default settings, no branding. Get straight to importing.
    - **Customize branding** — enter store name / URL / handle, set a text or logo watermark, optionally embed EXIF copyright. A live preview shows the result. The tray icon renders your mark immediately on finish.
 3. The wizard runs exactly once. Reach branding later from the tray: **Options ▸ Branding ▸ Edit branding…**.
 

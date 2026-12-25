@@ -6,7 +6,7 @@ namespace AutoIngest.App
     /// <summary>
     /// Tiny borderless toast popup. Lives in the tray by default; only shown briefly
     /// while an SD/USB import is running (and a few seconds after it finishes).
-    /// Canonical serialized InitializeComponent so the WinForms Designer can open it.
+    /// Standard serialized InitializeComponent so the WinForms Designer can open it.
     /// </summary>
     partial class MainForm
     {

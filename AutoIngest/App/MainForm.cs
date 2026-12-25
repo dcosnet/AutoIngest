@@ -669,7 +669,8 @@ namespace AutoIngest.App
                 _config,
                 () => _coordinator!.GetCurrentlyConnected(),
                 () => _coordinator?.IsAccessTimeTrackingEnabled ?? false,
-                () => _coordinator!.RunRetentionSweepNow());
+                () => _coordinator!.RunRetentionSweepNow(),
+                id => _coordinator?.ForgetIgnored(id));
             form.ShowDialog(this);
         }
 
