@@ -89,7 +89,7 @@ namespace AutoIngest.App
 
             var skip = new Button
             {
-                Text = "Skip for now",
+                Text = "Skip setup",
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Theme.BG2,
                 ForeColor = Theme.TEXT,

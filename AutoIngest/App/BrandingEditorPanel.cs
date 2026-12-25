@@ -33,8 +33,8 @@ namespace AutoIngest.App
         // The MemoryStream backing the current _preview.Image. GDI+ Image.FromStream keeps a
         // reference to the source stream, so it must stay alive for as long as the image is on
         // screen — we hold it here and dispose it when the next preview replaces it (or when the
-        // panel is disposed). Previously this stream was disposed (via "using var") the moment
-        // RenderPreview returned, which made every preview fail with "Cannot access a closed Stream."
+        // panel is disposed). Disposing it when RenderPreview returns makes every preview fail
+        // with "Cannot access a closed Stream."
         MemoryStream? _previewStream;
 
         public BrandingEditorPanel(AppConfig config)

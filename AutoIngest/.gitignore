@@ -22,7 +22,7 @@
 *.DotSettings.user
 
 ## Publish working dirs (these are created locally by the publish scripts when
-## testing intermediate output; the canonical builds live in publish/ and
+## testing intermediate output; the release builds live in publish/ and
 ## publish-standalone/ at the repo root, which are tracked).
 publish-temp/
 publish-test/
@@ -34,7 +34,7 @@ Desktop.ini
 $RECYCLE.BIN/
 .DS_Store
 
-## NuGet (project-level; the single PackageReference is restored from nuget.org)
+## NuGet (project-level; the single PackageReference comes from nuget.org)
 *.nupkg
 *.snupkg
 .nuget/

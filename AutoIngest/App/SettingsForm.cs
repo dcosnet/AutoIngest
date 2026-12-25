@@ -20,6 +20,7 @@ namespace AutoIngest.App
         readonly Func<List<DeviceIdentity>> _getConnected;
         readonly Func<bool> _isAccessTrackingEnabled;
         readonly Func<(int recycled, long bytesReclaimed)> _runSweepNow;
+        readonly Action<string> _onRegistered;
 
         ListView _devicesList = null!;
         ListView _connectedList = null!;
@@ -52,8 +53,10 @@ namespace AutoIngest.App
             AppConfig config,
             Func<List<DeviceIdentity>> getConnected,
             Func<bool> isAccessTrackingEnabled,
-            Func<(int recycled, long bytesReclaimed)> runSweepNow)
+            Func<(int recycled, long bytesReclaimed)> runSweepNow,
+            Action<string> onRegistered)
         {
+            _onRegistered = onRegistered;
             _registry = registry;
             _config = config;
             _getConnected = getConnected;
@@ -480,13 +483,16 @@ namespace AutoIngest.App
             if (dev == null) return;
             if (MessageBox.Show(this,
                 $"Remove '{dev.Name}' from registered devices?\n\n" +
-                "It will no longer import automatically.",
+                "It will stop importing automatically.",
                 "Remove device", MessageBoxButtons.YesNo, MessageBoxIcon.Question)
                 != DialogResult.Yes) return;
 
             _registry.Remove(id);
             _registry.Save();
+            // Refresh both lists: a removed device that is still plugged in moves to the
+            // "connected" list, where it can be registered again.
             PopulateDevices();
+            PopulateConnected();
         }
 
         void RegisterSelected()
@@ -497,6 +503,7 @@ namespace AutoIngest.App
 
             _registry.Register(dev.Id, dev.DisplayName, dev.Kind);
             _registry.Save();
+            _onRegistered(dev.Id);
             PopulateDevices();
             PopulateConnected();
         }

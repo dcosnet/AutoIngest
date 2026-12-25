@@ -14,9 +14,8 @@ namespace AutoIngest.Engine
     /// GetVolumeInformationW (stable across reboots and drive-letter reassignment) so the device
     /// registry recognizes the same physical card no matter which letter it gets next time.
     ///
-    /// The photo-discovery and import logic that used to live here has moved to
-    /// <see cref="DeviceImporter"/>; this class is now only responsible for detection and for
-    /// producing an <see cref="IPhotoProvider"/> per drive.
+    /// Photo discovery and import live in <see cref="DeviceImporter"/>; this class handles
+    /// detection and produces an <see cref="IPhotoProvider"/> per drive.
     /// </summary>
     public class SDCardMonitor : IDeviceSource
     {

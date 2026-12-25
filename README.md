@@ -1,8 +1,8 @@
 # AutoIngest
 
-**A Windows tray-resident photo importer for ecommerce sellers.**
+**A tray-resident photo importer for ecommerce sellers — Windows (.NET) and Linux (Rust, `linux/`).**
 Jeremy Anderson · [dcos.net](https://dcos.net) · info@dcos.net
-Version 3.1 · MIT licensed
+Version 3.2 · MIT licensed
 
 ---
 
@@ -12,7 +12,7 @@ Plug in a camera, SD card, USB reader, or phone. AutoIngest moves the photos int
 
 The four pillars:
 
-1. **Import.** Photos move off the device into `~/Pictures/<today>/`. JPGs copy straight through; RAW/HEIC/PNG convert to JPG via Magick.NET. Same-day dedupe (size then SHA-256) skips re-imports.
+1. **Import.** Photos move off the device into `~/Pictures/<today>/`. JPGs copy straight through; RAW/HEIC/PNG convert to JPG via ImageMagick 7 (Magick.NET on Windows, MagickWand on Linux). Same-day dedupe (size then SHA-256) skips re-imports.
 2. **Trust.** An opt-in device registry decides what imports. A friend's USB stick or phone is never touched. Each device is fingerprinted by volume serial (SD/USB) or PTP serial (phone) — never by drive letter.
 3. **Brand.** A welcome wizard on first launch sets up your store identity: a text or logo watermark burned into every converted photo, plus EXIF copyright that survives metadata stripping.
 4. **Maintain.** Optional retention sweeps dated folders older than a threshold to the Recycle Bin. Optional autostart installs the exe to a stable home and launches it at login.
@@ -159,6 +159,32 @@ publish-standalone.bat
 ```
 
 See **QUICKSTART.md** for the 5-minute end-to-end flow.
+
+### Linux port (`linux/`)
+
+A native Rust port with the same pipeline, config file and device registry as
+the Windows build (a config copied between the two parses on both).
+
+| Area | Linux implementation |
+|------|----------------------|
+| UI | iced 0.13: toast, Settings, Branding, welcome wizard and prompts as separate windows |
+| Tray | `tray-icon` on its own GTK thread; needs `libayatana-appindicator3` and a tray. Without one, the toast stays up and carries Settings / Branding / Folder / Exit buttons |
+| SD / USB | `/proc/mounts` plus sysfs, removable media only (SD readers, USB disks); internal disks and eMMC are never offered |
+| Phones | libmtp, loaded at runtime (`libmtp.so.9`); a GVfs MTP mount is the fallback |
+| Conversion | ImageMagick 7 MagickWand, loaded at runtime (`Q16` or `Q16HDRI`); EXIF copyright written as an EXIF profile |
+| Retention | dated folders go to the FreeDesktop Trash (`~/.local/share/Trash`) |
+| Autostart | copies the binary to `~/.local/share/autoingest/` and writes `~/.config/autostart/autoingest.desktop` |
+
+Requirements: GTK 3 and libxdo (linked), ImageMagick 7 (required at runtime),
+libmtp and libayatana-appindicator3 (optional), Rust 1.80 or newer.
+
+```bash
+cd linux
+./install-deps.sh   # OscillateOS (cast), Debian/Ubuntu (apt) or Arch (pacman)
+./build.sh          # -> target/release/autoingest
+```
+
+`assets/autoingest.desktop` is a menu entry for `~/.local/share/applications/`.
 
 ## Deployment
 

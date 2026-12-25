@@ -1,0 +1,71 @@
+[package]
+name = "autoingest"
+version = "3.2.0"
+edition = "2021"
+rust-version = "1.80"
+description = "Linux port of AutoIngest: tray-resident photo importer for ecommerce sellers"
+license = "MIT"
+build = "build.rs"
+
+[[bin]]
+name = "autoingest"
+path = "src/main.rs"
+
+[lib]
+name = "autoingest_core"
+path = "src/lib.rs"
+
+[dependencies]
+# --- UI / windowing ---
+# iced with the `tiny-skia` backend instead of `wgpu` — avoids the slow
+# wgpu-core/spirv/rav1e compile times for our tray-app use case where we don't
+# need GPU acceleration. We need the `tokio` runtime + image + svg + advanced
+# (multi-window / custom styles) features.
+iced = { version = "0.13", default-features = false, features = ["tokio", "image", "svg", "advanced", "tiny-skia"] }
+tray-icon = "0.19"
+# tray-icon needs a GTK main loop on Linux; the app runs one on its own thread
+# and also uses it for the logo file chooser.
+gtk = "0.18"
+image = { version = "0.25", features = ["png", "jpeg", "rayon"] }
+ab_glyph = "0.2"
+
+# --- Async runtime ---
+tokio = { version = "1", features = ["full"] }
+
+# --- Image conversion (replaces Magick.NET) — runtime dlopen of libMagickWand-7.Q16.so.10 ---
+# We don't use a bindgen-based Rust binding because that requires clang at build time.
+# Direct libloading of the same C library the .NET build uses (via Magick.NET) gives
+# byte-for-byte identical output without an extra build dependency.
+libloading = "0.8"
+
+# --- Async glue (tray/coordinator channels into iced) and libc for MTP/GVfs ---
+futures-util = "0.3"
+libc = "0.2"
+
+# --- Config / data ---
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1", features = ["v4"] }
+dirs = "5"
+
+# --- Platform ---
+trash = "5"
+single-instance = "0.3"
+log = "0.4"
+crossbeam-channel = "0.5"
+once_cell = "1"
+
+[build-dependencies]
+pkg-config = "0.3"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
+panic = "abort"
+
+[profile.dev]
+opt-level = 1   # iced + imagemagick are unusable at pure-O0
